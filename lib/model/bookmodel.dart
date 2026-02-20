@@ -1,37 +1,43 @@
-// To parse this JSON data, do
-//
-//     final welcome = welcomeFromJson(jsonString);
-
 import 'dart:convert';
 
-Welcome welcomeFromJson(String str) => Welcome.fromJson(json.decode(str));
+BookModel bookModelFromJson(String str) => BookModel.fromJson(json.decode(str));
 
-String welcomeToJson(Welcome data) => json.encode(data.toJson());
+String bookModelToJson(BookModel data) => json.encode(data.toJson());
 
-class Welcome {
+class BookModel {
     int id;
     String title;
-    String authot;
+    String author;
     int publishedYear;
 
-    Welcome({
+    BookModel({
         required this.id,
         required this.title,
-        required this.authot,
+        required this.author,
         required this.publishedYear,
     });
 
-    factory Welcome.fromJson(Map<String, dynamic> json) => Welcome(
-        id: json["id"],
-        title: json["title"],
-        authot: json["authot"],
-        publishedYear: json["published_year"],
-    );
+factory BookModel.fromJson(Map<String, dynamic> json) {
+  // ฟังก์ชันช่วยดึงค่าปีจากทุกคีย์ที่เป็นไปได้ และแปลงเป็นตัวเลขเสมอ
+  int extractYear(Map<String, dynamic> json) {
+    var value = json["published_year"] ?? json["year"];
+    if (value == null) return 0;
+    if (value is int) return value;
+    return int.tryParse(value.toString()) ?? 0;
+  }
+
+  return BookModel(
+    id: json["id"] ?? 0,
+    title: json["title"] ?? "",
+    author: json["author"] ?? "",
+    publishedYear: extractYear(json),
+  );
+}
 
     Map<String, dynamic> toJson() => {
         "id": id,
         "title": title,
-        "authot": authot,
-        "published_year": publishedYear,
+        "author": author,
+        "year": publishedYear,
     };
 }
